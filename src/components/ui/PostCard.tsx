@@ -1,63 +1,28 @@
-'use client';
-
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
-import { formatDate, parseTags, postPath, typeLabel } from '@/lib/utils';
+import { formatDate, parseTags, postPath, readingTime } from '@/lib/utils';
 import { GitHubBadge } from './GitHubBadge';
-import { ReticleCard } from './ReticleCard';
 import type { Post } from '@/db/queries';
 
-interface PostCardProps {
-  post: Post;
-  index?: number;
-  featured?: boolean;
-}
-
-export function PostCard({ post, index = 0, featured = false }: PostCardProps) {
-  const reduce = useReducedMotion();
+export function PostCard({ post, showTags = true }: { post: Post; showTags?: boolean }) {
+  const tags = parseTags(post.tags).slice(0, 4);
   return (
-    <motion.div
-      data-reveal
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={reduce ? { duration: 0 } : { duration: 0.25, delay: index * 0.07 }}
-    >
-      <Link href={postPath(post)} className="group block rounded-xl">
-        <ReticleCard as="article">
-          {featured && (
-            <p className="mb-3 font-mono text-[10px] uppercase tracking-widest text-accent">Featured</p>
-          )}
-          <div className="mb-3 flex items-start justify-between gap-4">
-            <h3
-              className={`font-medium leading-snug text-fg transition-colors group-hover:text-accent ${featured ? 'text-lg' : ''}`}
-            >
-              {post.title}
-            </h3>
-            <span className="shrink-0 rounded border border-border px-2 py-0.5 font-mono text-[10px] text-muted">
-              {typeLabel(post.type)}
-            </span>
+    <article data-post className="row group">
+      <p className="text-sm text-muted md:pt-1.5">
+        {post.published_at && formatDate(post.published_at)}
+        <span className="md:block"><span className="md:hidden">, </span>{readingTime(post.body)} min read</span>
+      </p>
+      <div>
+        <h3 className="row-title">
+          <Link href={postPath(post)} className="stretched">{post.title}</Link>
+        </h3>
+        {post.excerpt && <p className="mt-3 line-clamp-3 max-w-[68ch] text-fg-2">{post.excerpt}</p>}
+        {(showTags && tags.length > 0) || post.github_url ? (
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted">
+            {showTags && tags.map((tag) => <span key={tag}>{tag}</span>)}
+            {post.github_url && <GitHubBadge url={post.github_url} />}
           </div>
-          {post.excerpt && <p className="mb-4 text-sm leading-relaxed text-fg-2">{post.excerpt}</p>}
-          {post.github_url && (
-            <div className="mb-4">
-              <GitHubBadge url={post.github_url} />
-            </div>
-          )}
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex flex-wrap gap-2">
-              {parseTags(post.tags).slice(0, 4).map((tag) => (
-                <span key={tag} className="rounded border border-accent/20 px-2 py-0.5 font-mono text-[11px] text-accent">
-                  {tag}
-                </span>
-              ))}
-            </div>
-            {post.published_at && (
-              <span className="shrink-0 font-mono text-xs text-muted">{formatDate(post.published_at)}</span>
-            )}
-          </div>
-        </ReticleCard>
-      </Link>
-    </motion.div>
+        ) : null}
+      </div>
+    </article>
   );
 }

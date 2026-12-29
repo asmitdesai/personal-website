@@ -26,18 +26,18 @@ export async function GET(request: Request) {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          backgroundColor: '#080808',
+          backgroundColor: '#0c0e0d',
           padding: '80px',
-          fontFamily: 'monospace',
+          fontFamily: 'sans-serif',
         }}
       >
         {/* top: accent tag */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <div
-            style={{ width: '14px', height: '14px', borderRadius: '9999px', backgroundColor: '#22c55e' }}
+            style={{ width: '14px', height: '14px', borderRadius: '9999px', backgroundColor: '#ff5c39' }}
           />
-          <div style={{ color: '#22c55e', fontSize: '28px', letterSpacing: '2px' }}>
-            {subtitle.toUpperCase()}
+          <div style={{ color: '#ff5c39', fontSize: '28px', letterSpacing: '0px' }}>
+            {subtitle}
           </div>
         </div>
 
@@ -45,7 +45,7 @@ export async function GET(request: Request) {
         <div
           style={{
             display: 'flex',
-            color: '#ededed',
+            color: '#eef1ee',
             fontSize: title.length > 50 ? '64px' : '80px',
             fontWeight: 700,
             lineHeight: 1.1,
@@ -61,13 +61,13 @@ export async function GET(request: Request) {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            color: '#525252',
+            color: '#7f8983',
             fontSize: '28px',
-            borderTop: '1px solid #1a1a1a',
+            borderTop: '1px solid #232826',
             paddingTop: '32px',
           }}
         >
-          <span style={{ color: '#a1a1a1' }}>{SITE.name}</span>
+          <span style={{ color: '#a9b1ac' }}>{SITE.name}</span>
           <span>asmitdesai.dev</span>
         </div>
       </div>

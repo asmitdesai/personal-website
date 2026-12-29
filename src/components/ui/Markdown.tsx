@@ -1,10 +1,10 @@
 'use client';
 
 import { isValidElement, useRef, useState } from 'react';
-import type { ComponentPropsWithoutRef } from 'react';
+import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
-import { codeLanguage } from '@/lib/utils';
+import { codeLanguage, slugify } from '@/lib/utils';
 
 function CodeBlock({ children, ...props }: ComponentPropsWithoutRef<'pre'>) {
   const ref = useRef<HTMLPreElement>(null);
@@ -44,9 +44,20 @@ function CodeBlock({ children, ...props }: ComponentPropsWithoutRef<'pre'>) {
   );
 }
 
+function textOf(node: ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join('');
+  return isValidElement<{ children?: ReactNode }>(node) ? textOf(node.props.children) : '';
+}
+
+// Ids must match `headings()` in lib/utils, which builds the contents rail.
+function Heading2({ children }: { children?: ReactNode }) {
+  return <h2 id={slugify(textOf(children))}>{children}</h2>;
+}
+
 export function Markdown({ body }: { body: string }) {
   return (
-    <ReactMarkdown rehypePlugins={[rehypeHighlight]} components={{ pre: CodeBlock }}>
+    <ReactMarkdown rehypePlugins={[rehypeHighlight]} components={{ pre: CodeBlock, h2: Heading2 }}>
       {body}
     </ReactMarkdown>
   );

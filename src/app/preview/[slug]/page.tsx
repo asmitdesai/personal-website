@@ -1,9 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getAnyBySlug } from '@/db/queries';
-import { Markdown } from '@/components/ui/Markdown';
-import { PostHeader } from '@/components/ui/PostHeader';
-import { ReadingProgress } from '@/components/ui/ReadingProgress';
+import { PostPage } from '@/components/ui/PostPage';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -21,15 +19,11 @@ export default async function PreviewPage({ params }: Props) {
   if (!post) notFound();
 
   return (
-    <main className="mx-auto max-w-[768px] px-6 py-20">
-      <div className="relative z-10 mb-8 rounded-lg border border-accent/30 bg-accent/5 px-4 py-2 font-mono text-xs text-accent">
-        {post.published ? 'PREVIEW — this post is published' : 'DRAFT PREVIEW — not published'}
-      </div>
-      <ReadingProgress />
-      <PostHeader post={post} />
-      <article className="prose-custom">
-        <Markdown body={post.body} />
-      </article>
+    <main className="wrap page">
+      <p className="mb-10 rounded-lg border border-border-hover px-5 py-3 text-sm text-fg-2">
+        {post.published ? 'Preview. This post is published.' : 'Draft preview. This post is not published.'}
+      </p>
+      <PostPage post={post} />
     </main>
   );
 }

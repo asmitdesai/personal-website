@@ -8,7 +8,7 @@ export function PageWrapper({ children }: { children: React.ReactNode }) {
   const reduce = useReducedMotion();
   return (
     <MotionConfig reducedMotion="user">
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={pathname}
           data-reveal

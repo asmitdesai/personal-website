@@ -1,23 +1,27 @@
 import type { Metadata } from 'next';
 import { getPublishedPosts } from '@/db/queries';
-import { TagFilter } from '@/components/ui/TagFilter';
+import { PostCard } from '@/components/ui/PostCard';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ProjectRow } from '@/components/ui/ProjectRow';
+import { PROJECTS } from '@/lib/work';
 
-export const metadata: Metadata = { title: 'Projects' };
+export const metadata: Metadata = { title: 'Work' };
 
 export default async function ProjectsPage() {
-  const projects = await getPublishedPosts('project');
+  const posts = await getPublishedPosts('project');
 
   return (
-    <main className="mx-auto max-w-[768px] px-6 py-20">
-      <PageHeader
-        eyebrow="projects"
-        title="Projects"
-        subtitle="Detection engineering work, CTF tooling, and security research."
-        count={projects.length}
-      />
-      {projects.length === 0 ? <EmptyState /> : <TagFilter posts={projects} />}
+    <main className="wrap page">
+      <PageHeader title="Work" subtitle="Open-source tools for detection, forensics and incident response." />
+      <section aria-labelledby="write-ups">
+        <h2 id="write-ups" className="section-title">With a full write-up</h2>
+        {posts.length === 0 ? <EmptyState /> : posts.map((post) => <PostCard key={post.id} post={post} />)}
+      </section>
+      <section aria-labelledby="on-github" className="mt-20">
+        <h2 id="on-github" className="section-title">On GitHub</h2>
+        {PROJECTS.map((project) => <ProjectRow key={project.name} project={project} />)}
+      </section>
     </main>
   );
 }

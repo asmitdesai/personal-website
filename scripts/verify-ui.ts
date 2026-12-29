@@ -41,81 +41,63 @@ interface HookContext {
 
 type PageHook = (page: Page, ctx: HookContext) => Promise<string | null>;
 
-// Feature checks — later tasks append entries here.
+const ALERT_POST = '/writeups/security/alert-fatigue-rule-writing-not-headcount';
+
 const CHECKS: Check[] = [
-  { path: '/projects', selector: 'article.reticle .reticle-bracket', state: 'attached', why: 'post cards use ReticleCard' },
-  { path: '/writeups/security', selector: 'article.reticle', why: 'security list renders reticle cards' },
-  { path: '/projects/ubuntils', selector: 'nav a[aria-current="page"][href="/projects"]', why: 'Projects is active inside a project page' },
-  { path: '/writeups/security', selector: 'nav a[aria-current="page"][href="/writeups/security"]', why: 'Security is active on its list' },
+  { path: '/', selector: '[data-event-field]', state: 'attached', why: 'hero draws the event field' },
+  { path: '/', selector: '[data-rule="3"][aria-pressed="true"]', why: 'autoplay (or reduced motion) ends on the correlation rule' },
+  { path: '/', selector: '[data-noise-figure] svg', why: 'ubuntils before/after figure' },
+  { path: '/', selector: '[data-pipeline] li >> nth=4', why: 'internship pipeline has five stops' },
+  { path: '/', selector: '[data-post]', why: 'recent writing is listed' },
   { path: '/', selector: 'nav a[aria-current="page"]', state: 'detached', why: 'no section is active on home' },
-  { path: '/', selector: 'footer >> text=all systems nominal', why: 'footer status line' },
-  { path: '/', selector: '[data-terminal] >> text="// simulated"', viewport: 'desktop', why: 'terminal is labelled as simulated' },
-  { path: '/', selector: '[data-feed-line]', viewport: 'desktop', motion: 'full', why: 'intro finishes and the feed starts streaming' },
-  { path: '/', selector: '[data-feed-line]', viewport: 'desktop', motion: 'reduced', why: 'reduced motion shows a static feed snapshot immediately' },
-  { path: '/', selector: '[data-terminal]', viewport: 'mobile', state: 'hidden', why: 'terminal hidden below lg' },
-  { path: '/', selector: 'section.isolate .dot-grid--hero', state: 'attached', why: 'hero uses the dot grid backdrop' },
-  { path: '/', selector: 'text=Featured', why: 'first post is rendered as the featured card' },
-  { path: '/', selector: 'aside a[href="/about"] >> text=More about me', why: 'sidebar about blurb links to /about' },
-  { path: '/projects', selector: '[data-page-header] >> text="// projects"', why: 'list page header eyebrow' },
-  { path: '/writeups/security', selector: '[data-page-header] .dot-grid--header', state: 'attached', why: 'header dot grid' },
-  { path: '/writeups/thm', selector: '[data-empty-state]', why: 'empty THM list shows EmptyState (local DB has none)' },
-  { path: '/writeups/thm', selector: '[data-page-header] >> text=00 entries', why: 'empty count renders' },
-  { path: '/tags/detection-engineering', selector: '[data-page-header] >> text=#detection-engineering', why: 'tag header title' },
-  { path: '/projects/ubuntils', selector: '[data-post-header] a[href="/projects"] >> text=back to projects', why: 'breadcrumb back link' },
-  { path: '/writeups/security/alert-fatigue-rule-writing-not-headcount', selector: '.reading-progress', state: 'attached', motion: 'full', why: 'progress bar mounted' },
-  { path: '/writeups/security/alert-fatigue-rule-writing-not-headcount', selector: '.reading-progress', state: 'hidden', motion: 'reduced', why: 'progress bar hidden under reduced motion' },
-  { path: '/preview/ubuntils', selector: '[data-post-header]', why: 'preview uses the shared header' },
-  { path: '/writeups/security/alert-fatigue-rule-writing-not-headcount', selector: '.code-block-bar', why: 'code blocks show the language bar (this post has fenced code)' },
-  { path: '/about', selector: '[data-page-header] >> text="// about"', why: 'about header' },
-  { path: '/about', selector: 'section[data-skills] .reticle', why: 'skills rendered as reticle cards' },
-  { path: '/about', selector: 'a[href^="https://tryhackme.com/p/"] .reticle.bg-terminal', why: 'THM stats card on terminal surface' },
+  { path: '/projects/ubuntils', selector: 'nav a[aria-current="page"][href="/projects"]', why: 'Work is active inside a project' },
+  { path: '/projects/ubuntils', selector: '[data-release-note]', why: 'old write-up points at the current release' },
+  { path: '/projects/ubuntils', selector: '[data-post-header] a[href="/projects"]', why: 'back link' },
+  { path: '/projects', selector: 'main >> text=AgentEDR', why: 'GitHub projects are listed' },
+  { path: '/writeups/thm', selector: 'nav a[aria-current="page"][href="/writeups/thm"]', why: 'TryHackMe tab is active' },
+  { path: '/writeups/thm', selector: '[data-empty-state]', why: 'empty list shows EmptyState (local DB has none)' },
+  { path: '/tags/detection-engineering', selector: '[data-post]', why: 'tag page lists posts' },
+  { path: ALERT_POST, selector: '[data-toc] a', viewport: 'desktop', why: 'contents rail' },
+  { path: ALERT_POST, selector: '.code-block-bar', why: 'code blocks show their language' },
+  { path: ALERT_POST, selector: '.reading-progress', state: 'attached', motion: 'full', why: 'progress bar mounted' },
+  { path: '/preview/ubuntils', selector: '[data-post-header]', why: 'preview uses the shared layout' },
+  { path: '/about', selector: '[data-skills] dt', why: 'skills listed' },
 ];
 
-// Behavioural checks — return an error message, or null when fine.
-async function lastFeedId(page: Page): Promise<string | null> {
-  return page.evaluate(
-    `(() => { const l = document.querySelectorAll('[data-feed-line]'); return l.length ? l[l.length - 1].getAttribute('data-feed-id') : null; })()`,
-  ) as Promise<string | null>;
-}
-
 const HOOKS: PageHook[] = [
-  // Feed must advance while visible (full motion) and freeze while scrolled away.
-  async (page, { path, viewport, motion }) => {
-    if (path !== '/' || viewport !== 'desktop') return null;
-    const before = await lastFeedId(page);
-    await page.waitForTimeout(3200);
-    const after = await lastFeedId(page);
-    if (motion === 'reduced') return before === after ? null : 'reduced-motion feed should be static';
-    if (before === after) return 'feed did not advance while visible';
-    await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)');
-    await page.waitForTimeout(300);
-    const hiddenStart = await lastFeedId(page);
-    await page.waitForTimeout(3200);
-    const hiddenEnd = await lastFeedId(page);
-    await page.evaluate('window.scrollTo(0, 0)');
-    return hiddenStart === hiddenEnd ? null : 'feed kept streaming while off-screen';
+  // Clicking a rule selects it and it stays selected (autoplay must not take over).
+  async (page, { path }) => {
+    if (path !== '/') return null;
+    await page.locator('[data-rule="1"]').click();
+    await page.waitForTimeout(3800);
+    const pressed = await page.locator('[data-rule][aria-pressed="true"]').getAttribute('data-rule');
+    await page.locator('[data-rule="3"]').click();
+    await page.waitForTimeout(2500);
+    return pressed === '1' ? null : `rule 1 did not stay selected (got ${pressed})`;
   },
-  // The intro text must fit the fixed terminal box — no clipped words, at both lg widths.
-  async (page, { path, viewport, motion }) => {
-    if (path !== '/' || viewport !== 'desktop') return null;
-    await page.locator('[data-terminal] button', { hasText: 'whoami' }).click();
-    await page.waitForTimeout(150);
-    const problems: string[] = [];
-    for (const width of [1440, 1024]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.waitForTimeout(150);
-      const clipped = (await page.evaluate(`(() => {
-        const out = Array.from(document.querySelectorAll('[data-terminal] [data-intro-output]'))
-          .filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent);
-        const body = document.querySelector('[data-terminal-body]');
-        if (body && body.scrollHeight > body.clientHeight) out.push('intro taller than terminal body');
-        return out;
-      })()`)) as string[];
-      if (clipped.length) problems.push(`${width}px: ${clipped.join(' | ')}`);
-    }
-    await page.setViewportSize(VIEWPORTS.desktop);
-    await page.locator('[data-terminal] button', { hasText: 'tail -f' }).click();
-    return problems.length ? `terminal intro clipped (${motion}) — ${problems.join('; ')}` : null;
+  // Every contents link must point at a real heading, and the title must not repeat.
+  async (page, { path }) => {
+    if (!path.startsWith('/projects/') && !path.startsWith('/writeups/security/')) return null;
+    const missing = (await page.evaluate(
+      `Array.from(document.querySelectorAll('[data-toc] a')).map((a) => a.getAttribute('href').slice(1)).filter((id) => !document.getElementById(id))`,
+    )) as string[];
+    const h1s = await page.locator('h1').count();
+    if (missing.length) return `contents links without a heading: ${missing.join(', ')}`;
+    return h1s === 1 ? null : `${h1s} h1 elements`;
+  },
+  // Search opens from the keyboard, finds a post, and Enter navigates to it.
+  async (page, { path, motion }) => {
+    if (path !== '/about') return null;
+    await page.keyboard.press('Control+k');
+    const input = page.locator('.command-menu input');
+    await input.fill('alert fatigue');
+    await page.locator('.command-menu li', { hasText: 'Alert Fatigue' }).waitFor({ timeout: 5000 });
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/alert-fatigue-rule-writing-not-headcount', { timeout: 10_000 });
+    await page.goBack();
+    await page.locator('[data-skills]').waitFor({ timeout: 10_000 });
+    await page.waitForTimeout(motion === 'full' ? 600 : 100);
+    return null;
   },
   // Reduced motion: content is visible on first paint and no CSS animation keeps running.
   async (page, { motion }) => {
