@@ -1,6 +1,7 @@
-import { eq, desc, and, inArray } from 'drizzle-orm';
+import { eq, desc, and } from 'drizzle-orm';
 import { db } from './index';
-import { posts, tags, postTags } from './schema';
+import { posts, tags } from './schema';
+import { parseTags, slugify } from '@/lib/utils';
 
 export type Post = {
   id: number;
@@ -21,15 +22,6 @@ export type Tag = {
   name: string;
   slug: string;
 };
-
-export async function getRecentPosts(limit = 4): Promise<Post[]> {
-  return db
-    .select()
-    .from(posts)
-    .where(eq(posts.published, 1))
-    .orderBy(desc(posts.published_at))
-    .limit(limit);
-}
 
 export async function getAllPublishedPosts(): Promise<Post[]> {
   return db
@@ -65,33 +57,11 @@ export async function getAnyBySlug(slug: string): Promise<Post | null> {
   return results[0] ?? null;
 }
 
-export async function getAllTags(): Promise<Tag[]> {
-  return db.select().from(tags).orderBy(tags.name);
-}
-
+// Reads `posts.tags`, the same list the UI shows, rather than the `post_tags` pivot:
+// the pivot is not reliably populated, which left tag pages empty.
 export async function getPostsByTag(tagSlug: string): Promise<Post[]> {
-  const tagRows = await db
-    .select()
-    .from(tags)
-    .where(eq(tags.slug, tagSlug))
-    .limit(1);
-
-  if (!tagRows[0]) return [];
-
-  const pivots = await db
-    .select()
-    .from(postTags)
-    .where(eq(postTags.tag_id, tagRows[0].id));
-
-  if (pivots.length === 0) return [];
-
-  const postIds = pivots.map((p: { post_id: number | null }) => p.post_id).filter(Boolean) as number[];
-
-  return db
-    .select()
-    .from(posts)
-    .where(and(eq(posts.published, 1), inArray(posts.id, postIds)))
-    .orderBy(desc(posts.published_at));
+  const published = await getAllPublishedPosts();
+  return published.filter((post) => parseTags(post.tags).some((tag) => slugify(tag) === tagSlug));
 }
 
 export async function getTagBySlug(tagSlug: string): Promise<Tag | null> {

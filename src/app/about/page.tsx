@@ -1,132 +1,89 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { getThmStats, THM_USERNAME } from '@/lib/thm';
 import { personJsonLd } from '@/lib/seo';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { ReticleCard } from '@/components/ui/ReticleCard';
-import { Reveal } from '@/components/ui/Reveal';
-import { SectionLabel } from '@/components/ui/SectionLabel';
-import { BUTTON_ACCENT_OUTLINE, BUTTON_OUTLINE } from '@/components/ui/buttonStyles';
 
-export const metadata: Metadata = {
-  title: 'About',
-};
+export const metadata: Metadata = { title: 'About' };
 
 // Refresh THM stats hourly.
 export const revalidate = 3600;
 
+const EXPERIENCE = [
+  {
+    where: 'SecPod Technologies',
+    role: 'Cybersecurity engineer intern, eight weeks',
+    text: 'Built a detection and enrichment pipeline joining Wazuh, MISP, VirusTotal, Velociraptor and Shuffle, from log collection to an enriched alert.',
+  },
+  {
+    where: 'PES University Cybersecurity Club',
+    role: 'Technical member',
+    text: 'Co-organised two CTF competitions and wrote challenges in web exploitation, reverse engineering, SQL injection, DNS exfiltration and network forensics.',
+  },
+  {
+    where: 'PES University, Bengaluru',
+    role: 'BTech, Computer Science',
+    text: 'My capstone team is classifying thyroid cancer subtypes from DNA methylation and tissue images.',
+  },
+];
+
 const SKILLS = [
-  {
-    category: 'SIEM & Detection',
-    items: ['Wazuh', 'MISP', 'Shuffle', 'VirusTotal', 'Sigma Rules'],
-  },
-  {
-    category: 'Forensics & Response',
-    items: ['Velociraptor', 'Wireshark', 'Volatility', 'tcpdump'],
-  },
-  {
-    category: 'Offensive / CTF',
-    items: ['Burp Suite', 'Nmap', 'Metasploit', 'SQLmap', 'Ghidra'],
-  },
-  {
-    category: 'Dev & Infra',
-    items: ['Python', 'TypeScript', 'Docker', 'Git', 'Linux'],
-  },
+  { category: 'Detection', items: 'Wazuh, Sigma, MISP, Shuffle, VirusTotal' },
+  { category: 'Forensics and response', items: 'Velociraptor, Volatility, Wireshark, tcpdump' },
+  { category: 'Offensive', items: 'Burp Suite, Ghidra, Metasploit, Nmap, SQLmap' },
+  { category: 'Building', items: 'Python, TypeScript, C, eBPF, Docker, Linux' },
 ];
 
 export default async function AboutPage() {
   const thm = await getThmStats();
 
   return (
-    <main className="mx-auto max-w-[1100px] px-6 py-20">
+    <main className="wrap page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: personJsonLd() }} />
-      <PageHeader eyebrow="about" title="About" subtitle="Security engineering student · SOC & detection engineering" />
+      <PageHeader
+        title="I study security, and build tools for it."
+        subtitle="I’m Asmit Desai, a security engineering student in Bengaluru. I work on threat detection and incident response, and I play CTFs and write challenges for them."
+      />
+      <p className="-mt-6 mb-20 flex flex-wrap gap-x-7 gap-y-2">
+        <Link href="/projects" className="link">See my work</Link>
+        <Link href="/#plans" className="link">What I&apos;m doing next</Link>
+      </p>
 
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_380px]">
-        <Reveal>
-          <div className="space-y-4 text-sm leading-relaxed text-fg-2">
-            <p>
-              I&apos;m Asmit Desai, a security engineering student at PES University,
-              Bengaluru pursuing a BTech in Computer Science. My focus is SOC
-              engineering, threat detection, and incident response.
-            </p>
-            <p>
-              During my internship at <span className="text-fg">SecPod Technologies</span>,
-              I built a detection and enrichment pipeline integrating Wazuh, MISP,
-              VirusTotal, Velociraptor, and Shuffle — processing alerts end-to-end from
-              collection to enriched IOC correlation.
-            </p>
-            <p>
-              I play CTFs actively and have authored challenges in web exploitation,
-              binary reverse engineering, SQL injection, DNS exfiltration, and network
-              forensics. As a Technical Member of the PES University Cybersecurity Club,
-              I&apos;ve co-organised two CTF competitions.
-            </p>
+      <section aria-labelledby="experience">
+        <h2 id="experience" className="section-title">Experience</h2>
+        {EXPERIENCE.map(({ where, role, text }) => (
+          <div key={where} className="grid gap-x-12 gap-y-2 border-t border-border py-8 md:grid-cols-2">
+            <div>
+              <h3 className="text-[1.25rem] font-medium">{where}</h3>
+              <p className="mt-1 text-muted">{role}</p>
+            </div>
+            <p className="text-fg-2">{text}</p>
           </div>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="https://github.com/asmitdesai" target="_blank" rel="noopener noreferrer" className={BUTTON_OUTLINE}>GitHub ↗</a>
-            <a href="https://www.linkedin.com/in/asmit-desai-858668230/" target="_blank" rel="noopener noreferrer" className={BUTTON_OUTLINE}>LinkedIn ↗</a>
-            <a href="https://tryhackme.com/p/asmitdesai02" target="_blank" rel="noopener noreferrer" className={BUTTON_ACCENT_OUTLINE}>TryHackMe ↗</a>
-          </div>
-        </Reveal>
-
-        <Reveal delay={0.08}>
-          <a
-            href={`https://tryhackme.com/p/${THM_USERNAME}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group block rounded-xl"
-          >
-            <ReticleCard surface="terminal">
-              <div className="flex items-center justify-between">
-                <p className="font-mono text-[11px] uppercase tracking-widest text-muted">TryHackMe</p>
-                <span className="font-mono text-[11px] text-accent">@{THM_USERNAME} ↗</span>
-              </div>
-              {thm.rank !== null || thm.points !== null ? (
-                <div className="mt-4 flex gap-8">
-                  <div>
-                    <p className="font-mono text-2xl font-semibold text-fg">
-                      {thm.rank !== null ? `#${thm.rank.toLocaleString()}` : '—'}
-                    </p>
-                    <p className="font-mono text-[11px] text-muted">Global rank</p>
-                  </div>
-                  <div>
-                    <p className="font-mono text-2xl font-semibold text-fg">
-                      {thm.points !== null ? thm.points.toLocaleString() : '—'}
-                    </p>
-                    <p className="font-mono text-[11px] text-muted">Points</p>
-                  </div>
-                </div>
-              ) : (
-                <p className="mt-2 text-xs text-muted">Stats unavailable right now.</p>
-              )}
-            </ReticleCard>
-          </a>
-        </Reveal>
-      </div>
-
-      <section data-skills className="mt-16">
-        <SectionLabel>Skills &amp; Tools</SectionLabel>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          {SKILLS.map(({ category, items }, i) => (
-            <Reveal key={category} delay={i * 0.06}>
-              <ReticleCard className="h-full">
-                <p className="mb-3 font-mono text-[11px] text-accent">{category}</p>
-                <div className="flex flex-wrap gap-2">
-                  {items.map((item) => (
-                    <span
-                      key={item}
-                      className="rounded border border-border bg-surface-2 px-2 py-1 font-mono text-xs text-fg-2"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </ReticleCard>
-            </Reveal>
-          ))}
-        </div>
+        ))}
       </section>
+
+      <section data-skills aria-labelledby="skills" className="mt-20">
+        <h2 id="skills" className="section-title">Tools I use</h2>
+        <dl className="grid gap-x-12 border-t border-border md:grid-cols-2">
+          {SKILLS.map(({ category, items }) => (
+            <div key={category} className="pt-8">
+              <dt className="font-medium">{category}</dt>
+              <dd className="mt-1 text-fg-2">{items}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {(thm.rank !== null || thm.points !== null) && (
+        <section aria-labelledby="thm" className="mt-20">
+          <h2 id="thm" className="section-title">TryHackMe</h2>
+          <p className="border-t border-border pt-8 text-fg-2">
+            {thm.rank !== null && <>Ranked #{thm.rank.toLocaleString('en-US')} worldwide. </>}
+            {thm.points !== null && <>{thm.points.toLocaleString('en-US')} points. </>}
+            <a href={`https://tryhackme.com/p/${THM_USERNAME}`} target="_blank" rel="noopener noreferrer" className="link">View profile</a>
+          </p>
+        </section>
+      )}
     </main>
   );
 }

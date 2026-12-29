@@ -68,18 +68,14 @@ export function isActivePath(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function formatCount(n: number): string {
-  return `${String(n).padStart(2, '0')} ${n === 1 ? 'entry' : 'entries'}`;
-}
-
 const BACK_LINKS: Record<string, { href: string; label: string }> = {
-  project: { href: '/projects', label: 'projects' },
-  thm: { href: '/writeups/thm', label: 'tryhackme' },
-  security: { href: '/writeups/security', label: 'security' },
+  project: { href: '/projects', label: 'All work' },
+  thm: { href: '/writeups/thm', label: 'All TryHackMe writeups' },
+  security: { href: '/writeups/security', label: 'All security writing' },
 };
 
 export function backLink(type: string): { href: string; label: string } {
-  return BACK_LINKS[type] ?? { href: '/', label: 'home' };
+  return BACK_LINKS[type] ?? { href: '/', label: 'Home' };
 }
 
 export function codeLanguage(className: string | undefined): string | null {
@@ -91,4 +87,23 @@ export function scrollProgress(scrollY: number, scrollHeight: number, viewportHe
   const max = scrollHeight - viewportHeight;
   if (max <= 0) return 1;
   return Math.min(1, Math.max(0, scrollY / max));
+}
+
+/** Post bodies open with their title as an H1; the page header already shows it. */
+export function stripTitle(body: string): string {
+  return body.replace(/^\s*# [^\n]*\n+/, '');
+}
+
+export interface Heading { id: string; text: string }
+
+/** Level-two headings, ignoring anything inside fenced code. */
+export function headings(body: string): Heading[] {
+  return body
+    .replace(/^(```|~~~)[\s\S]*?^\1/gm, '')
+    .split('\n')
+    .filter((line) => line.startsWith('## '))
+    .map((line) => {
+      const text = line.slice(3).replace(/[`*_]/g, '').trim();
+      return { id: slugify(text), text };
+    });
 }

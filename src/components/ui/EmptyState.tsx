@@ -1,13 +1,8 @@
-import { DotGrid } from './DotGrid';
-
-export function EmptyState({ label = 'Nothing published here yet.' }: { label?: string }) {
+export function EmptyState({ label = 'Nothing published here yet.', children }: { label?: string; children?: React.ReactNode }) {
   return (
-    <div
-      data-empty-state
-      className="relative isolate flex min-h-[140px] items-center justify-center overflow-hidden rounded-xl border border-dashed border-border-hover p-6"
-    >
-      <DotGrid variant="panel" />
-      <p className="font-mono text-sm text-muted">{label}</p>
+    <div data-empty-state className="flex min-h-[180px] flex-col items-start justify-center gap-3 rounded-lg border border-dashed border-border-hover p-8">
+      <p className="text-fg-2">{label}</p>
+      {children}
     </div>
   );
 }

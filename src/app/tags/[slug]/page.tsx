@@ -12,7 +12,7 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const tag = await getTagBySlug(slug);
-  return { title: tag ? `#${tag.name}` : 'Tag Not Found' };
+  return { title: tag ? tag.name : 'Tag Not Found' };
 }
 
 export default async function TagPage({ params }: Props) {
@@ -25,17 +25,9 @@ export default async function TagPage({ params }: Props) {
   if (!tag) notFound();
 
   return (
-    <main className="mx-auto max-w-[768px] px-6 py-20">
-      <PageHeader eyebrow={`tag: ${tag.name}`} title={`#${tag.name}`} count={posts.length} />
-      {posts.length === 0 ? (
-        <EmptyState />
-      ) : (
-        <div className="space-y-4">
-          {posts.map((post, i) => (
-            <PostCard key={post.id} post={post} index={i} />
-          ))}
-        </div>
-      )}
+    <main className="wrap page">
+      <PageHeader title={tag.name} subtitle={`${posts.length} ${posts.length === 1 ? 'post' : 'posts'} on this topic.`} />
+      {posts.length === 0 ? <EmptyState /> : posts.map((post) => <PostCard key={post.id} post={post} />)}
     </main>
   );
 }

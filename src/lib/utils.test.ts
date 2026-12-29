@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { backLink, codeLanguage, formatCount, isActivePath, scrollProgress, typeLabel } from './utils';
+import { backLink, codeLanguage, headings, isActivePath, scrollProgress, stripTitle, typeLabel } from './utils';
 
 test('typeLabel maps known post types to display labels', () => {
   assert.equal(typeLabel('project'), 'Project');
@@ -24,18 +24,11 @@ test('isActivePath does not match siblings or prefixes of other words', () => {
   assert.equal(isActivePath('/', '/about'), false);
 });
 
-test('formatCount zero-pads and pluralises', () => {
-  assert.equal(formatCount(0), '00 entries');
-  assert.equal(formatCount(1), '01 entry');
-  assert.equal(formatCount(4), '04 entries');
-  assert.equal(formatCount(123), '123 entries');
-});
-
 test('backLink points each post type at its list page', () => {
-  assert.deepEqual(backLink('project'), { href: '/projects', label: 'projects' });
-  assert.deepEqual(backLink('thm'), { href: '/writeups/thm', label: 'tryhackme' });
-  assert.deepEqual(backLink('security'), { href: '/writeups/security', label: 'security' });
-  assert.deepEqual(backLink('unknown'), { href: '/', label: 'home' });
+  assert.deepEqual(backLink('project'), { href: '/projects', label: 'All work' });
+  assert.deepEqual(backLink('thm'), { href: '/writeups/thm', label: 'All TryHackMe writeups' });
+  assert.deepEqual(backLink('security'), { href: '/writeups/security', label: 'All security writing' });
+  assert.deepEqual(backLink('unknown'), { href: '/', label: 'Home' });
 });
 
 test('codeLanguage extracts the language-* class', () => {
@@ -51,4 +44,16 @@ test('scrollProgress is clamped to 0..1 and full for unscrollable pages', () => 
   assert.equal(scrollProgress(1500, 2000, 1000), 1);
   assert.equal(scrollProgress(-50, 2000, 1000), 0);
   assert.equal(scrollProgress(0, 800, 1000), 1);
+});
+
+test('stripTitle removes only a leading H1', () => {
+  assert.equal(stripTitle('# Title\n\nBody\n# Later'), 'Body\n# Later');
+  assert.equal(stripTitle('Body\n# Later'), 'Body\n# Later');
+});
+
+test('headings lists H2s and skips fenced code', () => {
+  assert.deepEqual(headings('## One `two`\n```sh\n## not this\n```\n### nor this\n## Three'), [
+    { id: 'one-two', text: 'One two' },
+    { id: 'three', text: 'Three' },
+  ]);
 });

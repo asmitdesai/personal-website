@@ -1,30 +1,21 @@
-const LINKS = [
-  { label: 'GitHub', href: 'https://github.com/asmitdesai' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/asmit-desai-858668230/' },
-  { label: 'TryHackMe', href: 'https://tryhackme.com/p/asmitdesai02' },
-];
+import { LINKS } from '@/lib/site';
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-border py-8">
-      <div className="mx-auto flex max-w-[1100px] flex-col gap-4 px-6 sm:flex-row sm:items-center sm:justify-between">
-        <p className="flex items-center gap-2 font-mono text-xs text-muted">
-          <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-          <span>all systems nominal · © {new Date().getFullYear()} Asmit Desai</span>
-        </p>
-        <div className="flex gap-6">
-          {LINKS.map(({ label, href }) => (
-            <a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-mono text-xs text-muted transition-colors hover:text-accent"
-            >
-              {label}
-            </a>
-          ))}
+    <footer className="mt-32 border-t border-border">
+      <div className="wrap grid gap-10 py-16 md:grid-cols-[1fr_auto] md:items-end">
+        <div>
+          <p className="display max-w-[18ch] text-[clamp(1.75rem,3.4vw,2.75rem)]">Want to talk detection?</p>
+          <p className="mt-4 text-fg-2">LinkedIn is the quickest way to reach me.</p>
         </div>
+        <ul className="flex flex-wrap gap-x-8 gap-y-2">
+          {LINKS.map(({ label, href }) => (
+            <li key={label}>
+              <a href={href} target="_blank" rel="noopener noreferrer" className="link inline-block py-2">{label}</a>
+            </li>
+          ))}
+        </ul>
+        <p className="text-sm text-muted">© {new Date().getFullYear()} Asmit Desai</p>
       </div>
     </footer>
   );

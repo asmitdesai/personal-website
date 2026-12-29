@@ -1,9 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getPostBySlug } from '@/db/queries';
-import { Markdown } from '@/components/ui/Markdown';
-import { PostHeader } from '@/components/ui/PostHeader';
-import { ReadingProgress } from '@/components/ui/ReadingProgress';
+import { PostPage } from '@/components/ui/PostPage';
 import { postMetadata, postJsonLd } from '@/lib/seo';
 
 interface Props {
@@ -22,16 +20,12 @@ export default async function ThmPostPage({ params }: Props) {
   if (!post) notFound();
 
   return (
-    <main className="mx-auto max-w-[768px] px-6 py-20">
+    <main className="wrap page">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: postJsonLd(post) }}
       />
-      <ReadingProgress />
-      <PostHeader post={post} />
-      <article className="prose-custom">
-        <Markdown body={post.body} />
-      </article>
+      <PostPage post={post} />
     </main>
   );
 }
