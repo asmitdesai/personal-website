@@ -24,7 +24,7 @@ const EXPERIENCE = [
 ];
 
 const SKILLS = [
-  { category: 'Detection', items: 'Wazuh, OpenSearch, Sigma, MISP, VirusTotal, Shuffle, TheHive, Bitdefender GravityZone' },
+  { category: 'Detection', items: 'Wazuh, OpenSearch, Sigma, MISP, VirusTotal, Shuffle, TheHive' },
   { category: 'Forensics and response', items: 'Velociraptor, Volatility, Wireshark, tcpdump, Scapy' },
   { category: 'Offensive', items: 'Burp Suite, Ghidra, Metasploit, Nmap, SQLmap' },
   { category: 'Malware and release security', items: 'CAPEv2, capa, blint, checksec, OWASP dep-scan, Trivy' },
