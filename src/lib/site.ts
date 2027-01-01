@@ -1,7 +1,7 @@
 export const SITE = {
   name: 'Asmit Desai',
   description:
-    'Security engineering student, CTF player, and detection engineer. PES University.',
+    'Cybersecurity engineer intern at SecPod and student at PES University. Detection engineering, application security and malware analysis.',
   // Set NEXT_PUBLIC_SITE_URL in the environment for absolute URLs (RSS, metadata).
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://asmitdesai.dev').replace(/\/$/, ''),
 };

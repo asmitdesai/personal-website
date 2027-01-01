@@ -35,7 +35,9 @@ export function personJsonLd(): string {
     '@type': 'Person',
     name: SITE.name,
     url: SITE.url,
-    jobTitle: 'Security Engineering Student',
+    jobTitle: 'Cybersecurity Engineer Intern',
+    worksFor: { '@type': 'Organization', name: 'SecPod' },
+    affiliation: { '@type': 'CollegeOrUniversity', name: 'PES University' },
     description: SITE.description,
     sameAs: [
       'https://github.com/asmitdesai',

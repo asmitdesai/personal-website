@@ -201,7 +201,7 @@ body {
   position: relative;
   display: grid;
   gap: 2rem;
-  margin-top: 4rem;
+  margin-top: 2rem;
   padding-left: 1.75rem;
 }
 .pipeline::before {

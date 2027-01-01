@@ -39,8 +39,9 @@ export function Hero() {
             Asmit Desai builds detections that catch behaviour, not strings.
           </h1>
           <p className="mt-6 max-w-[42ch] text-[1.0625rem] text-fg-2">
-            Security engineering student at PES University, Bengaluru. I write open-source tools
-            that find attackers on Linux machines and explain what they did.
+            Cybersecurity engineer intern at SecPod and student at PES University, Bengaluru. I run a
+            production SIEM, test products for weaknesses, and write open-source tools that find
+            attackers on Linux machines.
           </p>
           <div className="pointer-events-auto mt-8 flex w-fit flex-wrap items-center gap-x-6 gap-y-3">
             <Link href="#work" className="button">See my work</Link>
