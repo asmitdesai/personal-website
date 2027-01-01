@@ -62,6 +62,8 @@ const CHECKS: Check[] = [
   { path: ALERT_POST, selector: '.reading-progress', state: 'attached', motion: 'full', why: 'progress bar mounted' },
   { path: '/preview/ubuntils', selector: '[data-post-header]', why: 'preview uses the shared layout' },
   { path: '/about', selector: '[data-skills] dt', why: 'skills listed' },
+  { path: '/about', selector: '[data-secpod] li', why: 'SecPod work is listed' },
+  { path: '/about', selector: '[data-certifications] dt', why: 'certifications listed' },
 ];
 
 const HOOKS: PageHook[] = [

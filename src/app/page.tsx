@@ -5,7 +5,7 @@ import { NoiseFigure } from '@/components/ui/NoiseFigure';
 import { PostCard } from '@/components/ui/PostCard';
 import { ProjectRow } from '@/components/ui/ProjectRow';
 import { getPublishedPosts } from '@/db/queries';
-import { PIPELINE, PLANS, PROJECTS, UBUNTILS } from '@/lib/work';
+import { PIPELINE, PLANS, PROJECTS, SECPOD, UBUNTILS } from '@/lib/work';
 
 export default async function HomePage() {
   const writing = (await getPublishedPosts('security')).slice(0, 3);
@@ -28,8 +28,9 @@ export default async function HomePage() {
                 builds a timeline, and tells you what to look at first.
               </p>
               <p className="mt-3 text-fg-2">
-                {UBUNTILS.rules} detection rules, guided fixes with rollback, and findings forwarded to Wazuh. It makes no
-                network calls of its own.
+                {UBUNTILS.rules} detection rules across {UBUNTILS.mechanisms} kinds of persistence, guided fixes with
+                rollback, and findings forwarded to Wazuh. It makes no network calls of its own. It&apos;s on PyPI and
+                listed on awesome-incident-response.
               </p>
               <p className="mt-6 flex flex-wrap gap-x-7 gap-y-2">
                 <Link href={`/projects/${UBUNTILS.slug}`} className="link">How I built it</Link>
@@ -46,13 +47,22 @@ export default async function HomePage() {
         <div className="wrap">
           <div className="grid gap-x-16 gap-y-6 lg:grid-cols-2">
             <h2 id="secpod-title" className="display text-[clamp(1.75rem,3.4vw,2.75rem)]">
-              At SecPod, I built a security operations stack from open-source parts.
+              At SecPod, I run the SIEM, test the products and take apart the releases.
             </h2>
             <p className="text-fg-2 lg:pt-2">
-              An eight-week internship as a cybersecurity engineer, in a simulated enterprise environment. I tested the
-              detections with Atomic Red Team and tuned them to cut false positives. This is the path one alert takes.
+              I first interned on the Infosec team in summer 2025, and came back in June 2026.{' '}
+              <Link href="/about#experience" className="link">Everything I&apos;ve worked on there</Link>
             </p>
           </div>
+          <div data-secpod className="mt-14 grid gap-x-12 gap-y-8 md:grid-cols-3">
+            {SECPOD.areas.map(({ name, highlight }) => (
+              <div key={name} className="border-t border-border-hover pt-6">
+                <h3 className="text-[1.125rem] font-medium">{name}</h3>
+                <p className="mt-2 text-fg-2">{highlight}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-16 text-fg-2">One pipeline I built there, and the path an alert takes through it:</p>
           <ol data-pipeline className="pipeline">
             {PIPELINE.map(({ tool, does }) => (
               <li key={tool}>
